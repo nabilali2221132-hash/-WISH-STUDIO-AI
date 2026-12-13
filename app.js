@@ -140,6 +140,8 @@ function startWishStudio() {
   initRadar();
   bindEvents();
   renderDesign();
+  const loadNotice = document.getElementById('appLoadNotice');
+  if (loadNotice) loadNotice.style.display = 'none';
 }
 
 // app.js is loaded dynamically after the page's DOM may already be ready.
