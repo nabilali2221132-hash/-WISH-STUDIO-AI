@@ -134,14 +134,28 @@ let brands = JSON.parse(localStorage.getItem('wish_brands') || 'null') || [
 
 function startWishStudio() {
   if (window.wishStudioStarted) return;
-  window.wishStudioStarted = true;
-  initCanvas();
-  populateSelects();
-  initRadar();
-  bindEvents();
-  renderDesign();
   const loadNotice = document.getElementById('appLoadNotice');
-  if (loadNotice) loadNotice.style.display = 'none';
+  try {
+    if (!window.fabric || !window.fabric.Canvas) {
+      throw new Error('محرك التصميم Fabric.js لم يكتمل تحميله');
+    }
+    const required = ['designCanvas', 'occasionSelect', 'quickBrandSelect', 'radarText'];
+    const missing = required.filter(id => !document.getElementById(id));
+    if (missing.length) throw new Error('عناصر واجهة مفقودة: ' + missing.join(', '));
+    initCanvas();
+    populateSelects();
+    initRadar();
+    bindEvents();
+    renderDesign();
+    window.wishStudioStarted = true;
+    if (loadNotice) loadNotice.style.display = 'none';
+  } catch (error) {
+    console.error('WISH STUDIO startup failed:', error);
+    if (loadNotice) {
+      loadNotice.style.display = 'block';
+      loadNotice.textContent = 'تعذر تشغيل الاستوديو: ' + (error && error.message ? error.message : 'خطأ غير معروف') + ' — أعد تحميل الصفحة بعد قليل.';
+    }
+  }
 }
 
 // app.js is loaded dynamically after the page's DOM may already be ready.
