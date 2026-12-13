@@ -132,13 +132,22 @@ let brands = JSON.parse(localStorage.getItem('wish_brands') || 'null') || [
   }
 ];
 
-document.addEventListener('DOMContentLoaded', () => {
+function startWishStudio() {
+  if (window.wishStudioStarted) return;
+  window.wishStudioStarted = true;
   initCanvas();
   populateSelects();
   initRadar();
   bindEvents();
   renderDesign();
-});
+}
+
+// app.js is loaded dynamically after the page's DOM may already be ready.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startWishStudio, { once: true });
+} else {
+  startWishStudio();
+}
 
 function initCanvas() {
   canvas = new fabric.Canvas('designCanvas', {
