@@ -186,71 +186,51 @@
   </main>
 
   <div id="qrHidden" style="display:none;"></div>
+  <style>
+    #appLoadNotice { display:block; margin:12px; padding:14px; border:1px solid #d97706; border-radius:10px; background:#3b2a12; color:#fff; font:16px/1.7 sans-serif; }
+    #appLoadTrack { height:6px; margin-top:10px; overflow:hidden; border-radius:8px; background:#6b4a25; }
+    #appLoadTrack:after { content:""; display:block; width:38%; height:100%; background:#fbbf24; border-radius:8px; animation:wishLoading 1.2s ease-in-out infinite alternate; }
+    @keyframes wishLoading { from { transform:translateX(0); } to { transform:translateX(165%); } }
+  </style>
   <script>
-    window.addEventListener("error", function () {
-      var notice = document.getElementById("appLoadNotice");
-      if (notice) {
-        notice.textContent = "تعذر تشغيل إحدى أدوات التصميم. قد يكون اتصال الشبكة يحجب مكتبات التشغيل.";
-        notice.style.display = "block";
-      }
-    });
-    function loadWishLibrary(urls) {
+    function wishStatus(message) {
+      var n=document.getElementById("appLoadNotice");
+      if(n) n.innerHTML=message+'<div id="appLoadTrack"></div>';
+    }
+    function loadWishScript(urls) {
       return new Promise(function(resolve) {
-        var i = 0;
-        function attempt() {
-          if (i >= urls.length) return resolve(false);
-          var script = document.createElement("script");
-          var settled = false;
-          var timer = setTimeout(function() {
-            if (settled) return;
-            settled = true;
-            script.remove();
-            attempt();
-          }, 7000);
-          script.src = urls[i++];
-          script.onload = function() {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            resolve(true);
-          };
-          script.onerror = function() {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            attempt();
-          };
-          document.head.appendChild(script);
+        var i=0;
+        function next() {
+          if(i>=urls.length) return resolve(false);
+          var s=document.createElement("script"), done=false;
+          var timer=setTimeout(function(){ if(done)return; done=true; s.remove(); next(); },6000);
+          s.src=urls[i++];
+          s.onload=function(){ if(done)return; done=true; clearTimeout(timer); resolve(true); };
+          s.onerror=function(){ if(done)return; done=true; clearTimeout(timer); next(); };
+          document.head.appendChild(s);
         }
-        attempt();
+        next();
       });
     }
-    (async function() {
-      var libraries = [
-        ["https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js", "https://cdn.jsdelivr.net/npm/fabric@5.3.1/dist/fabric.min.js"],
-        ["https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"],
-        ["https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js", "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"]
-      ];
-      for (var urls of libraries) {
-        if (!await loadWishLibrary(urls)) {
-          var notice = document.getElementById("appLoadNotice");
-          if (notice) {
-            notice.textContent = "تعذر تحميل مكتبات التصميم. تحقق من اتصال الإنترنت ثم أعد المحاولة.";
-            notice.style.display = "block";
-          }
-          return;
-        }
+    (async function(){
+      wishStatus("1/2 — تحميل محرك التصميم...");
+      var fabricOK=await loadWishScript([
+        "https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js",
+        "https://cdn.jsdelivr.net/npm/fabric@5.3.1/dist/fabric.min.js",
+        "https://unpkg.com/fabric@5.3.1/dist/fabric.min.js"
+      ]);
+      if(!fabricOK){
+        wishStatus("تعذر الوصول إلى محرك التصميم. قد يكون مزود الإنترنت يحجب مكتبات خارجية. أعد المحاولة بعد تغيير الشبكة.");
+        return;
       }
-      var app = document.createElement("script");
-      app.src = "./app.js";
-      app.onerror = function() {
-        var notice = document.getElementById("appLoadNotice");
-        if (notice) {
-          notice.textContent = "تعذر تحميل ملف التطبيق. أعد تحميل الصفحة بعد قليل.";
-          notice.style.display = "block";
-        }
-      };
+      wishStatus("2/2 — تشغيل الاستوديو...");
+      var app=document.createElement("script");
+      app.src="./app.js";
+      app.onerror=function(){ wishStatus("تعذر تحميل ملف التطبيق. أعد تحميل الصفحة."); };
       document.body.appendChild(app);
+      // Optional export/QR libraries load in the background and never block the editor.
+      loadWishScript(["https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"]);
+      loadWishScript(["https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js","https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"]);
     })();
   </script>
   <script>
