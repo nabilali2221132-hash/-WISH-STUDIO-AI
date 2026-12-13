@@ -11,9 +11,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Changa:wght@500;700&family=Lalezar&family=Noto+Kufi+Arabic:wght@500;700;800&family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <!-- Open-Source Libraries (CDN) -->
-  <div id="appLoadNotice" role="status" style="display:none;margin:12px;padding:14px;border:1px solid #d97706;border-radius:10px;background:#3b2a12;color:#fff;font:16px/1.7 sans-serif">
-    تعذر تحميل إحدى مكتبات التشغيل. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.
-  </div>
   <script>
     window.addEventListener("error", function () {
       var notice = document.getElementById("appLoadNotice");
@@ -54,6 +51,9 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div id="appLoadNotice" role="status" style="display:none;margin:12px;padding:14px;border:1px solid #d97706;border-radius:10px;background:#3b2a12;color:#fff;font:16px/1.7 sans-serif">
+    تعذر تحميل إحدى مكتبات التشغيل. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.
+  </div>
   <header class="topbar">
     <div class="brand-title">
       <span class="badge">AI</span>
@@ -228,7 +228,6 @@
   </main>
 
   <div id="qrHidden" style="display:none;"></div>
-  <script src="app.js"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("PWA service worker:", err)));
