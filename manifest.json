@@ -1,9 +1,17 @@
 {
+  "id": "./",
   "name": "WISH STUDIO AI - استوديو ويش الذكي",
   "short_name": "WISH STUDIO",
-  "start_url": "./index.html",
+  "description": "استوديو عربي لتصميم بطاقات التهنئة والتصاميم المؤسسية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0f172a",
   "theme_color": "#7A181D",
-  "icons": []
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
 }
