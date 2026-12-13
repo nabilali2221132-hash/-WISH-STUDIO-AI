@@ -214,11 +214,7 @@
     }
     (async function(){
       wishStatus("1/2 — تحميل محرك التصميم...");
-      var fabricOK=await loadWishScript([
-        "https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js",
-        "https://cdn.jsdelivr.net/npm/fabric@5.3.1/dist/fabric.min.js",
-        "https://unpkg.com/fabric@5.3.1/dist/fabric.min.js"
-      ]);
+      var fabricOK=await loadWishScript(["./vendor/fabric.min.js"]);
       if(!fabricOK){
         wishStatus("تعذر الوصول إلى محرك التصميم. قد يكون مزود الإنترنت يحجب مكتبات خارجية. أعد المحاولة بعد تغيير الشبكة.");
         return;
@@ -234,6 +230,9 @@
     })();
   </script>
   <script>
+    window.addEventListener("error", function(event) {
+      wishStatus("حدث خطأ أثناء تشغيل الاستوديو: " + (event.message || "خطأ غير معروف"));
+    });
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("PWA service worker:", err)));
     }
