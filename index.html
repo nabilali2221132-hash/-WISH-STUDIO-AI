@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WISH STUDIO AI | استوديو ويش الذكي للتصميم المؤسسي</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#7A181D" />
+  <!-- Google Fonts Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Changa:wght@500;700&family=Lalezar&family=Noto+Kufi+Arabic:wght@500;700;800&family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- Open-Source Libraries (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-title">
+      <span class="badge">AI</span>
+      <h1>WISH STUDIO AI</h1>
+      <span class="subtitle">استوديو ويش الذكي — النسخة الإنتاجية</span>
+    </div>
+    <div class="topbar-actions">
+      <select id="quickBrandSelect" title="تبديل فوري لهوية الشركة"></select>
+      <button id="btnUndo" class="btn btn-outline" title="تراجع (Ctrl+Z)">↩ تراجع</button>
+      <button id="btnRedo" class="btn btn-outline" title="إعادة (Ctrl+Y)">↪ إعادة</button>
+      <button id="btnThemeToggle" class="btn btn-outline" title="تبديل فاتح/داكن">🌓 فاتح / داكن</button>
+      <button id="btnExportPNG" class="btn btn-primary">⬇ تحميل PNG</button>
+      <button id="btnExportZIP" class="btn btn-accent">📦 باقة 3 مقاسات (ZIP)</button>
+    </div>
+  </header>
+
+  <div id="radarBar" class="radar-bar">
+    <span id="radarText">📅 رادار المناسبات الذكي: جاري تحليل التاريخ...</span>
+    <button id="btnApplyRadar" class="btn btn-sm">تطبيق المناسبة المقترحة</button>
+  </div>
+
+  <main class="workspace">
+    <!-- Sidebar Controls -->
+    <aside class="sidebar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-brand">1. الهوية</button>
+        <button class="tab-btn" data-tab="tab-occasion">2. المناسبة</button>
+        <button class="tab-btn" data-tab="tab-layout">3. التخطيط</button>
+        <button class="tab-btn" data-tab="tab-tools">4. أدوات</button>
+      </div>
+
+      <!-- TAB 1: BRAND -->
+      <section id="tab-brand" class="tab-panel active">
+        <h3>بيانات الشركة والهوية البصرية</h3>
+        <label>اسم الشركة / المؤسسة</label>
+        <input type="text" id="brandName" value="القُمَدي لمستلزمات الهواتف المتحركة" />
+
+        <label>الوصف / التخصص</label>
+        <input type="text" id="brandTagline" value="مستلزمات الهواتف المتحركة (جملة)" />
+
+        <label>العنوان والفروع</label>
+        <textarea id="brandAddress" rows="2">المركز الرئيسي - صنعاء - شارع القصر | الجمهورية - جوار البوابة الجنوبية</textarea>
+
+        <label>أرقام التواصل</label>
+        <input type="text" id="brandPhones" value="777144695 - 777639493 | 01/297670" />
+
+        <label>رابط الواتساب / الموقع (لـ QR Code)</label>
+        <input type="text" id="brandUrl" value="https://wa.me/967777144695" />
+
+        <div class="row-2">
+          <div>
+            <label>اللون الأساسي</label>
+            <input type="color" id="primaryColor" value="#7A181D" />
+          </div>
+          <div>
+            <label>لون الخلفية</label>
+            <input type="color" id="bgColor" value="#F7F3EE" />
+          </div>
+        </div>
+
+        <label>رفع شعار الشركة (PNG شفاف أو JPG)</label>
+        <input type="file" id="logoUpload" accept="image/*" />
+        <div class="row-2" style="margin-top:8px;">
+          <button id="btnRemoveBg" class="btn btn-outline btn-sm">✨ تفريغ خلفية الشعار</button>
+          <button id="btnSaveBrand" class="btn btn-primary btn-sm">💾 حفظ الهوية</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: OCCASION -->
+      <section id="tab-occasion" class="tab-panel">
+        <h3>اختيار المناسبة والنصوص</h3>
+        <label>المناسبة</label>
+        <select id="occasionSelect"></select>
+
+        <label>نبرة التصميم</label>
+        <select id="toneSelect">
+          <option value="festive">احتفالي فني (خطوط مزخرفة)</option>
+          <option value="corporate">رسمي مؤسسي (خطوط هندسية)</option>
+        </select>
+
+        <label>العنوان الرئيسي (الكلمة الأولى)</label>
+        <input type="text" id="titleMain" value="جمعة" />
+
+        <label>العنوان المكمل (الكلمة الثانية)</label>
+        <input type="text" id="titleSub" value="مباركة" />
+
+        <label>نص التهنئة / الدعاء</label>
+        <textarea id="bodyText" rows="4">اللهم في هذا اليوم الفضيل، اجعلنا ممن غفرت لهم، ورضيت عنهم، وحرمت وجوههم على النار.</textarea>
+
+        <div class="row-2">
+          <button id="btnNextVariant" class="btn btn-outline btn-sm">🔄 عبارة بديلة</button>
+          <button id="btnRebuild" class="btn btn-primary btn-sm">🎨 تحديث التصميم</button>
+        </div>
+
+        <label style="margin-top:12px;">نص المنشور الجاهز (Social Caption)</label>
+        <textarea id="socialCaption" rows="3" readonly></textarea>
+        <button id="btnCopyCaption" class="btn btn-outline btn-sm" style="width:100%;">📋 نسخ نص المنشور</button>
+      </section>
+
+      <!-- TAB 3: LAYOUT & ARTWORK -->
+      <section id="tab-layout" class="tab-panel">
+        <h3>التخطيط والمشهد البصري</h3>
+        <label>نمط التخطيط</label>
+        <select id="layoutStyle">
+          <option value="editorial">إعلاني مقسّم (Editorial Split)</option>
+          <option value="classic">مركزي كلاسيكي (Classic Center)</option>
+          <option value="modern">بطاقة عصرية (Modern Card)</option>
+        </select>
+
+        <label>مقاس اللوحة</label>
+        <select id="canvasSize">
+          <option value="1080x1080">منشور مربع (1080 × 1080)</option>
+          <option value="1080x1920">ستوري واتساب/إنستغرام (1080 × 1920)</option>
+          <option value="1920x1080">غلاف / لافتة عريضة (1920 × 1080)</option>
+          <option value="1240x1754">طباعة A5 / A4 عمودي</option>
+        </select>
+
+        <label>رفع صورة خاصة للمشهد الأيسر</label>
+        <input type="file" id="sceneUpload" accept="image/*" />
+
+        <button id="btnAiBg" class="btn btn-accent" style="width:100%; margin-top:8px;">🤖 توليد مشهد بالذكاء الاصطناعي (مجاني)</button>
+        <button id="btnAddOrnament" class="btn btn-outline" style="width:100%; margin-top:8px;">🕌 إضافة زخرفة وإطار عربي</button>
+      </section>
+
+      <!-- TAB 4: PRO TOOLS -->
+      <section id="tab-tools" class="tab-panel">
+        <h3>أدوات الإنتاج المتقدمة</h3>
+        <label>الخط العربي للعنوان</label>
+        <select id="fontFamily">
+          <option value="Aref Ruqaa">عارف رقعة (Aref Ruqaa)</option>
+          <option value="Amiri">أميري التراثي (Amiri)</option>
+          <option value="Reem Kufi">ريم كوفي (Reem Kufi)</option>
+          <option value="Cairo">القاهرة الهندسي (Cairo)</option>
+          <option value="Tajawal">تجوال العصري (Tajawal)</option>
+          <option value="Lalezar">لاليزار العريض (Lalezar)</option>
+          <option value="Changa">تشانغا (Changa)</option>
+        </select>
+
+        <div class="row-2" style="margin-top:8px;">
+          <button id="btnGoldText" class="btn btn-outline btn-sm">✨ تذهيب النص المحدد</button>
+          <button id="btnAddQR" class="btn btn-outline btn-sm">📱 إدراج QR Code</button>
+        </div>
+
+        <div class="row-2" style="margin-top:8px;">
+          <button id="btnLockBg" class="btn btn-outline btn-sm">🔒 قفل الخلفية والزخارف</button>
+          <button id="btnCenterObj" class="btn btn-outline btn-sm">🎯 توسيط العنصر</button>
+        </div>
+
+        <hr />
+        <h4>إصدار بطاقات الموظفين / العملاء بالجملة</h4>
+        <textarea id="bulkNames" rows="3" placeholder="اكتب كل اسم في سطر منفصل...&#10;أحمد محمد&#10;سارة علي&#10;خالد عبدالله"></textarea>
+        <button id="btnBulkZip" class="btn btn-primary" style="width:100%; margin-top:6px;">🗂 توليد وتنزيل البطاقات (ZIP)</button>
+
+        <hr />
+        <div class="row-2">
+          <button id="btnExportBackup" class="btn btn-outline btn-sm">📤 نسخ احتياطي JSON</button>
+          <label class="btn btn-outline btn-sm" style="text-align:center; cursor:pointer; margin:0;">
+            📥 استعادة JSON
+            <input type="file" id="importBackup" accept=".json" hidden />
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Canvas Workspace -->
+    <section class="canvas-area">
+      <div class="canvas-wrapper">
+        <canvas id="designCanvas" width="1080" height="1080"></canvas>
+      </div>
+      <div id="brandGuard" class="guard-bar">✅ فاحص الجودة: التباين اللوني ممتاز وترتيب الطبقات متوازن.</div>
+    </section>
+  </main>
+
+  <div id="qrHidden" style="display:none;"></div>
+  <script src="app.js"></script>
+</body>
+</html>
