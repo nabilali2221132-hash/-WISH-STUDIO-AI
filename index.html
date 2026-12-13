@@ -187,6 +187,73 @@
 
   <div id="qrHidden" style="display:none;"></div>
   <script>
+    window.addEventListener("error", function () {
+      var notice = document.getElementById("appLoadNotice");
+      if (notice) {
+        notice.textContent = "تعذر تشغيل إحدى أدوات التصميم. قد يكون اتصال الشبكة يحجب مكتبات التشغيل.";
+        notice.style.display = "block";
+      }
+    });
+    function loadWishLibrary(urls) {
+      return new Promise(function(resolve) {
+        var i = 0;
+        function attempt() {
+          if (i >= urls.length) return resolve(false);
+          var script = document.createElement("script");
+          var settled = false;
+          var timer = setTimeout(function() {
+            if (settled) return;
+            settled = true;
+            script.remove();
+            attempt();
+          }, 7000);
+          script.src = urls[i++];
+          script.onload = function() {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(true);
+          };
+          script.onerror = function() {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            attempt();
+          };
+          document.head.appendChild(script);
+        }
+        attempt();
+      });
+    }
+    (async function() {
+      var libraries = [
+        ["https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js", "https://cdn.jsdelivr.net/npm/fabric@5.3.1/dist/fabric.min.js"],
+        ["https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"],
+        ["https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js", "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"]
+      ];
+      for (var urls of libraries) {
+        if (!await loadWishLibrary(urls)) {
+          var notice = document.getElementById("appLoadNotice");
+          if (notice) {
+            notice.textContent = "تعذر تحميل مكتبات التصميم. تحقق من اتصال الإنترنت ثم أعد المحاولة.";
+            notice.style.display = "block";
+          }
+          return;
+        }
+      }
+      var app = document.createElement("script");
+      app.src = "./app.js";
+      app.onerror = function() {
+        var notice = document.getElementById("appLoadNotice");
+        if (notice) {
+          notice.textContent = "تعذر تحميل ملف التطبيق. أعد تحميل الصفحة بعد قليل.";
+          notice.style.display = "block";
+        }
+      };
+      document.body.appendChild(app);
+    })();
+  </script>
+  <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("PWA service worker:", err)));
     }
