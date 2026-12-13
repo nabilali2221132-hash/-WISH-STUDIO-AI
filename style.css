@@ -70,3 +70,29 @@ canvas { max-width: 100%; height: auto !important; }
   color: #6ee7b7; padding: 6px 14px; border-radius: 20px; font-size: 0.82rem;
 }
 hr { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
+
+
+/* Mobile-first PWA refinements */
+@media (max-width: 700px) {
+  .topbar { padding: 10px 12px; align-items: stretch; }
+  .brand-title { flex-wrap: wrap; gap: 7px; }
+  .brand-title h1 { font-size: 1rem; }
+  .subtitle { width: 100%; font-size: .72rem; }
+  .topbar-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .topbar-actions > * { min-width: 0; }
+  #quickBrandSelect { grid-column: 1 / -1; }
+  .radar-bar { padding: 9px 12px; gap: 8px; flex-wrap: wrap; }
+  .workspace { display: flex; flex-direction: column; }
+  .sidebar { order: 1; max-height: none; overflow: visible; padding: 10px; }
+  .canvas-area { order: 2; padding: 12px 8px 24px; min-height: 360px; }
+  .canvas-wrapper { width: 100%; max-width: 100%; }
+  .tabs { grid-template-columns: repeat(2, 1fr); }
+  .tab-btn { min-height: 42px; }
+  .tab-panel h3 { font-size: 1rem; }
+  .btn { min-height: 38px; }
+  input[type="text"], textarea, select { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .topbar-actions { grid-template-columns: 1fr 1fr; }
+  .row-2 { grid-template-columns: 1fr; }
+}
